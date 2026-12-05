@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block content %}
+<header class="page-heading"><h1>Manage Holdings</h1><p>{{ portfolio['name'] }}</p></header>
+<section>
+    <div class="quick-links">
+        <a class="button" href="{{ url_for('create_holding', portfolio_id=portfolio['id']) }}">Add Holding</a>
+        <a class="button secondary" href="{{ url_for('portfolio_information', portfolio_id=portfolio['id']) }}">View Details</a>
+        <a class="button secondary" href="{{ url_for('charts', portfolio_id=portfolio['id']) }}">Charts</a>
+    </div>
+</section>
+<section>
+    <h2>Your Holdings</h2>
+    <!-- These controls will call the Search Filter and Randomizer services once we update app.py. -->
+    <form method="get" action="{{ url_for('manage_holdings', portfolio_id=portfolio['id']) }}" class="inline-controls">
+        <label for="ticker-filter">Filter by ticker</label>
+        <input type="text" name="ticker" id="ticker-filter" value="{{ request.args.get('ticker', '') }}" placeholder="AAPL" maxlength="12">
+        <button type="submit">Filter</button>
+        <a href="{{ url_for('manage_holdings', portfolio_id=portfolio['id']) }}">Clear</a>
+    </form>
+    <form method="get" action="{{ url_for('manage_holdings', portfolio_id=portfolio['id']) }}">
+        <input type="hidden" name="pick" value="1">
+        <button type="submit">Choose a holding for me</button>
+    </form>
+    {% if selected_random is defined and selected_random %}
+    <p><strong>Selected holding:</strong> {{ selected_random['ticker'] if selected_random is mapping else selected_random }}</p>
+    {% endif %}
+    {% if service_error is defined and service_error %}<p role="alert">{{ service_error }}</p>{% endif %}
+    <p><small>Filtering and random selection require the Python microservice routes we're integrating next.</small></p>
+    {% if holdings %}
+    <div class="table-scroll"><table>
+        <thead><tr><th>Ticker</th><th>Shares</th><th>Purchase price</th><th>Current price</th><th>Cost</th><th>Actions</th></tr></thead>
+        <tbody>
+        {% for h in holdings %}
+        <tr>
+            <td>{{ h['ticker'] }}</td><td>{{ h['shares'] }}</td>
+            <td>${{ '%.2f'|format(h['purchase_price']) }}</td><td>${{ '%.2f'|format(h['current_price']) }}</td>
+            <td>${{ '%.2f'|format(h['shares'] * h['purchase_price']) }}</td>
+            <td>
+                <a href="{{ url_for('edit_holding', holding_id=h['id']) }}">Edit</a>
+                <form class="inline-form delete-form" method="post" action="{{ url_for('remove_holding', holding_id=h['id']) }}" data-ticker="{{ h['ticker'] }}">
+                    <button class="danger" type="submit">Remove</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table></div>
+    {% else %}<p>No holdings have been added to this portfolio yet.</p>{% endif %}
+    <p><small>Removing a holding permanently deletes its recorded information. You would need to enter it again.</small></p>
+</section>
+<a href="{{ url_for('portfolio') }}">Back to Portfolios</a>
+{% endblock %}

@@ -1,0 +1,251 @@
+
+{% extends "base.html" %}
+{% block content %}
+
+<header class="page-heading">
+    <h1>Dashboard</h1>
+    <p>
+        Welcome to your portfolio tracker.
+        Organize your investments, track purchase costs,
+        and review how your stocks are performing.
+    </p>
+</header>
+
+<section>
+    <h2>Selected Portfolio</h2>
+
+    {% if portfolios %}
+
+    <form method="get"
+          action="{{ url_for('home') }}"
+          class="inline-controls">
+
+        <label for="portfolio-select">Portfolio</label>
+
+        <select name="portfolio_id" id="portfolio-select">
+
+            {% for p in portfolios %}
+            <option value="{{ p['id'] }}"
+                {% if selected_portfolio and selected_portfolio['id'] == p['id'] %}
+                    selected
+                {% endif %}>
+                {{ p['name'] }}
+            </option>
+            {% endfor %}
+
+        </select>
+
+        <button type="submit">View Portfolio</button>
+    </form>
+
+    {% else %}
+
+    <p>You don't have any portfolios yet.</p>
+    <a class="button" href="{{ url_for('portfolio') }}">
+        Create Your First Portfolio
+    </a>
+
+    {% endif %}
+
+    <div class="summary-grid">
+
+        <div class="stat">
+            <span>Recorded Cost</span>
+            <strong>${{ '%.2f'|format(summary['total_invested']) }}</strong>
+        </div>
+
+        <div class="stat">
+            <span>Current Value</span>
+            <strong>${{ '%.2f'|format(summary['total_value']) }}</strong>
+        </div>
+
+        <div class="stat">
+            <span>Gain / Loss</span>
+            <strong>${{ '%.2f'|format(summary['total_gain_loss']) }}</strong>
+        </div>
+
+        <div class="stat">
+            <span>Number of Holdings</span>
+            <strong>{{ holdings|length }}</strong>
+        </div>
+
+    </div>
+
+    <p>
+        <small>
+            Current prices are entered manually and do not
+            update automatically from the stock market.
+        </small>
+    </p>
+
+    <div class="quick-links">
+
+        <a class="button"
+           href="{{ url_for('manage_holdings', portfolio_id=selected_portfolio['id']) if selected_portfolio else url_for('portfolio') }}">
+            Manage Holdings
+        </a>
+
+        <a class="button secondary"
+           href="{{ url_for('portfolio') }}">
+            Create Portfolio
+        </a>
+
+        <a class="button secondary"
+           href="{{ url_for('charts', portfolio_id=selected_portfolio['id']) if selected_portfolio else url_for('portfolio') }}">
+            View Charts
+        </a>
+
+        <a class="button secondary"
+           href="{{ url_for('portfolio_information', portfolio_id=selected_portfolio['id']) if selected_portfolio else url_for('portfolio') }}">
+            Portfolio Information
+        </a>
+
+    </div>
+</section>
+
+<!-- Streak information comes from the Streak Counter Microservice -->
+<section>
+    <h2>Portfolio Activity</h2>
+
+    {% if streak %}
+
+    <div class="summary-grid">
+
+        <div class="stat">
+            <span>Current Streak</span>
+            <strong>{{ streak['current_streak'] }} days</strong>
+        </div>
+
+        <div class="stat">
+            <span>Longest Streak</span>
+            <strong>{{ streak['longest_streak'] }} days</strong>
+        </div>
+
+    </div>
+
+    <p>
+        <small>
+            Streaks are based on days when you create
+            or make changes to your investments.
+        </small>
+    </p>
+
+    {% else %}
+
+    <p>Activity streak information is currently unavailable.</p>
+
+    {% endif %}
+
+    {% if service_error %}
+    <p role="alert">
+        Streak service error: {{ service_error }}
+    </p>
+    {% endif %}
+
+</section>
+
+<section>
+    <h2>Holdings Overview</h2>
+
+    {% if holdings %}
+
+    <div class="table-scroll">
+        <table>
+            <thead>
+                <tr>
+                    <th scope="col">Ticker</th>
+                    <th scope="col">Shares</th>
+                    <th scope="col">Purchase Price</th>
+                    <th scope="col">Recorded Cost</th>
+                    <th scope="col">Allocation</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for holding in holdings %}
+                <tr>
+                    <td>{{ holding['ticker'] }}</td>
+                    <td>{{ holding['shares'] }}</td>
+
+                    <td>
+                        ${{ '%.2f'|format(holding['purchase_price']) }}
+                    </td>
+
+                    <td>
+                        ${{ '%.2f'|format(holding['shares'] * holding['purchase_price']) }}
+                    </td>
+
+                    <td>
+                        {{ '%.2f'|format(summary['holdings'][loop.index0]['allocation_percent']) }}%
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% else %}
+
+    <p>No holdings to display yet.</p>
+
+    {% endif %}
+</section>
+
+<section>
+
+    <div class="section-heading">
+        <h2>Getting Started</h2>
+
+        <button type="button"
+                id="guide-toggle"
+                aria-controls="guide"
+                aria-expanded="true">
+            Hide guide
+        </button>
+    </div>
+
+    <div id="guide">
+
+        <ol>
+            <li>
+                <strong>Create a portfolio.</strong>
+                Give your portfolio a name so you can organize
+                your investments.
+
+                <a href="{{ url_for('portfolio') }}">
+                    Go to Portfolios
+                </a>
+            </li>
+
+            <li>
+                <strong>Add your holdings.</strong>
+                Enter a stock ticker, number of shares,
+                purchase price, and current price.
+
+                <a href="{{ url_for('create_holding', portfolio_id=selected_portfolio['id']) if selected_portfolio else url_for('portfolio') }}">
+                    Add Holding
+                </a>
+            </li>
+
+            <li>
+                <strong>Review your investments.</strong>
+                Use the dashboard, charts, and portfolio
+                information page to understand your holdings.
+
+                <a href="{{ url_for('portfolio_information', portfolio_id=selected_portfolio['id']) if selected_portfolio else url_for('portfolio') }}">
+                    View Portfolio Information
+                </a>
+            </li>
+        </ol>
+
+        <p>
+            <small>
+                You can hide these instructions at any time.
+                This will not affect your saved investments.
+            </small>
+        </p>
+
+    </div>
+</section>
+
+{% endblock %}

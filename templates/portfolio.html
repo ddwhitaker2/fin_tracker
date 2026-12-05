@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<header class="page-heading"><h1>Portfolios</h1><p>Create separate portfolios to organize your investments.</p></header>
+<section>
+    <h2>Create Portfolio</h2>
+    <form method="post" action="{{ url_for('portfolio') }}" class="simple-form">
+        <label for="name">Portfolio name</label>
+        <input type="text" name="name" id="name" maxlength="100" required placeholder="Example: Retirement">
+        <button type="submit">Create Portfolio</button>
+    </form>
+</section>
+<section>
+    <h2>Saved Portfolios</h2>
+    {% if portfolios %}
+    <div class="table-scroll"><table>
+        <thead><tr><th>Name</th><th>Actions</th></tr></thead>
+        <tbody>{% for p in portfolios %}
+        <tr><td>{{ p['name'] }}</td><td>
+            <a href="{{ url_for('home', portfolio_id=p['id']) }}">Dashboard</a> ·
+            <a href="{{ url_for('manage_holdings', portfolio_id=p['id']) }}">Holdings</a> ·
+            <a href="{{ url_for('charts', portfolio_id=p['id']) }}">Charts</a>
+        </td></tr>
+        {% endfor %}</tbody>
+    </table></div>
+    {% else %}<p>No portfolios yet.</p>{% endif %}
+</section>
+{% endblock %}

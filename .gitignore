@@ -1,0 +1,16 @@
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# macOS
+.DS_Store
+
+# PyCharm
+.idea/
+
+# Local logs
+*.log
+microservice_log.txt

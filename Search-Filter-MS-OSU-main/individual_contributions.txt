@@ -1,0 +1,15 @@
+Brief Summary of Individual Contributions for Search Filter Microservice:
+
+Jaime Sumner:
+
+Contributed to the design and documentation of the microservice by helping define the communication contracts, 
+request/response formats, and example usage. Assisted in created README documentation. Collaborated with teammate(s) 
+on the development of core functionality and creation of test programs. Conducted testing and edge case validation 
+to verify expected behavior and ensured user story requirements from the Sprint 2 Plan were met.
+
+Jennifer River:
+
+
+
+Danny Whitaker:
+

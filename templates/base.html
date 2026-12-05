@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Financial Portfolio Tracker</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="{{ url_for('static', filename='script.js') }}" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+
+{# Use the portfolio already passed to the page, if there is one. #}
+{% set current = namespace(id=none) %}
+{% if selected_portfolio is defined and selected_portfolio %}
+    {% set current.id = selected_portfolio['id'] %}
+{% elif portfolio is defined and portfolio %}
+    {% set current.id = portfolio['id'] %}
+{% elif holding is defined and holding %}
+    {% set current.id = holding['portfolio_id'] %}
+{% elif portfolios is defined and portfolios %}
+    {% set current.id = portfolios[0]['id'] %}
+{% endif %}
+
+<div class="app-layout">
+    <!-- Navigation stays in the same place on every page. -->
+    <aside class="sidebar">
+        <h2 class="app-name">Portfolio Tracker</h2>
+        <nav aria-label="Main navigation">
+            <a href="{{ url_for('home', portfolio_id=current.id) if current.id else url_for('home') }}" class="{{ 'active' if request.endpoint == 'home' else '' }}">Dashboard</a>
+            <a href="{{ url_for('portfolio') }}" class="{{ 'active' if request.endpoint == 'portfolio' else '' }}">Portfolios</a>
+            <a href="{{ url_for('manage_holdings', portfolio_id=current.id) if current.id else url_for('portfolio') }}" class="{{ 'active' if request.endpoint in ['manage_holdings','create_holding','edit_holding'] else '' }}">Holdings</a>
+            <a href="{{ url_for('charts', portfolio_id=current.id) if current.id else url_for('portfolio') }}" class="{{ 'active' if request.endpoint == 'charts' else '' }}">Analytics</a>
+            <a href="{{ url_for('portfolio_information', portfolio_id=current.id) if current.id else url_for('portfolio') }}" class="{{ 'active' if request.endpoint == 'portfolio_information' else '' }}">Information</a>
+        </nav>
+        <div class="sidebar-bottom">
+            <button type="button" id="theme-toggle">Switch theme</button>
+            <small>Prices are entered manually.</small>
+        </div>
+    </aside>
+
+    <main id="main-content">
+        {% block content %}{% endblock %}
+    </main>
+</div>
+</body>
+</html>

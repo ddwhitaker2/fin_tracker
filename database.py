@@ -1,7 +1,13 @@
+
 # For my DB im going to use SQLite for right now and go to Mango if needed...
 # SQLite is best for this instance because its already included with Python, so there wont be any new packages installed
 import sqlite3
 from pathlib import Path
+from datetime import date
+import logging
+
+# I decided to add logging functions to database.py, microservice_client.py, and app.py to demonstrate the interactions
+logger = logging.getLogger("microservices")
 
 # Assign the name of the DB
 database_name = str(Path(__file__).resolve().with_name("portfolio.db"))
@@ -36,8 +42,17 @@ def initialize_db():
             current_price REAL NOT NULL
         )
     """)
+
     # Bear with me
     # I have never used DB
+
+    # Create a table to record the days the user is active
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS activity (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            activity_date TEXT NOT NULL UNIQUE
+        )
+    """)
 
     # save db changes
     connection.commit()
@@ -65,6 +80,8 @@ def create_portfolio(name): # we should take name as the param
 
     # commit
     connection.commit()
+
+    logger.info(f"DATABASE | Created portfolio: {name}")
 
     # close connection
     connection.close()
@@ -119,20 +136,23 @@ def add_holding(portfolio_id, ticker, shares, purchase_price, current_price):
     # insert investment into holding table
     # I had to break it out like this becasue I kept screwing it up
     connection.execute(""" 
-                       INSERT INTO holdings
-                       (portfolio_id, ticker, shares,
-                        purchase_price, current_price)
-                       VALUES (?, ?, ?, ?, ?)
-                       """, (
-                           portfolio_id,
-                           ticker,
-                           shares,
-                           purchase_price,
-                           current_price
+                        INSERT INTO holdings
+                        (portfolio_id, ticker, shares,
+                         purchase_price, current_price)
+                        VALUES (?, ?, ?, ?, ?)
+                        """, (
+                            portfolio_id,
+                            ticker,
+                            shares,
+                            purchase_price,
+                            current_price
                        ))
 
     # commit info and close
     connection.commit()
+
+    logger.info(f"DATABASE | Added {ticker} to portfolio {portfolio_id}")
+
     connection.close()
 
 # next we need to retrieve the holdings
@@ -190,13 +210,13 @@ def update_holding(holding_id, ticker, shares, purchase_price, current_price):
 
     # Update the holding at the ID to match the new values
     connection.execute("""
-                       UPDATE holdings
-                       SET ticker = ?,
-                           shares = ?,
-                           purchase_price = ?,
-                           current_price = ?
-                       WHERE id = ?
-                       """, (
+                        UPDATE holdings
+                        SET ticker = ?,
+                            shares = ?,
+                            purchase_price = ?,
+                            current_price = ?
+                        WHERE id = ?
+                        """, (
         ticker,
         shares,
         purchase_price,
@@ -206,6 +226,9 @@ def update_holding(holding_id, ticker, shares, purchase_price, current_price):
 
     # commit and close
     connection.commit()
+
+    logger.info(f"DATABASE | Updated holding {holding_id}: {ticker}")
+
     connection.close()
 
 # lastly we need to create delete holding
@@ -220,11 +243,55 @@ def delete_holding(holding_id):
 
     # Delete the holding id
     connection.execute("""
-                       DELETE FROM holdings WHERE id = ?""", (holding_id,)
+                        DELETE FROM holdings WHERE id = ?""", (holding_id,)
     )
 
     # commit and close
     connection.commit()
+
+    logger.info(f"DATABASE | Deleted holding {holding_id}")
+
     connection.close()
 
 
+# This function records today's date when the user performs an activity
+def record_activity():
+
+    today = date.today().isoformat()
+
+    connection = get_connection()
+
+    connection.execute("""
+        INSERT OR IGNORE INTO activity (activity_date)
+        VALUES (?)
+    """, (today,))
+
+    connection.commit()
+    connection.close()
+
+
+# Retrieve the dates that we will send to the streak microservice
+def get_activity_dates():
+
+    connection = get_connection()
+
+    results = connection.execute("""
+        SELECT activity_date
+        FROM activity
+        ORDER BY activity_date
+    """).fetchall()
+
+    connection.close()
+
+    dates = []
+
+    for row in results:
+        dates.append(row["activity_date"])
+
+    return dates
+
+
+if __name__ == "__main__":
+    initialize_db()
+    record_activity()
+    print(get_activity_dates())

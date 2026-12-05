@@ -1,52 +1,23 @@
 {% extends "base.html" %}
 {% block content %}
-<header class="page-heading"><h1>Manage Holdings</h1><p>{{ portfolio['name'] }}</p></header>
+<header class="page-heading"><h1>Holdings</h1><p>{{ portfolio['name'] }}</p></header>
+<div class="section-heading top-actions"><div class="quick-links"><a class="button" href="{{ url_for('create_holding', portfolio_id=portfolio['id']) }}">Add Holding</a><a class="button secondary" href="{{ url_for('charts', portfolio_id=portfolio['id']) }}">Analytics</a><a class="button secondary" href="{{ url_for('portfolio_information', portfolio_id=portfolio['id']) }}">Information</a></div><a href="{{ url_for('portfolio') }}">All portfolios</a></div>
 <section>
-    <div class="quick-links">
-        <a class="button" href="{{ url_for('create_holding', portfolio_id=portfolio['id']) }}">Add Holding</a>
-        <a class="button secondary" href="{{ url_for('portfolio_information', portfolio_id=portfolio['id']) }}">View Details</a>
-        <a class="button secondary" href="{{ url_for('charts', portfolio_id=portfolio['id']) }}">Charts</a>
+    <h2>Find a Holding</h2>
+    <div class="holding-tools">
+        <form class="inline-controls" method="get" action="{{ url_for('manage_holdings', portfolio_id=portfolio['id']) }}"><label for="ticker-filter">Ticker</label><input type="text" name="ticker" id="ticker-filter" value="{{ request.args.get('ticker', '') }}" placeholder="AAPL" maxlength="12"><button type="submit">Filter</button><a href="{{ url_for('manage_holdings', portfolio_id=portfolio['id']) }}">Clear</a></form>
+        <form method="get" action="{{ url_for('manage_holdings', portfolio_id=portfolio['id']) }}"><input type="hidden" name="pick" value="1"><button type="submit" class="secondary-button">Choose a random holding</button></form>
     </div>
+    {% if selected_random %}<p class="selection-result"><strong>Selected holding:</strong> {% if selected_random is mapping %}{{ selected_random['ticker'] }}{% else %}{{ selected_random }}{% endif %}</p>{% endif %}
+    {% if service_error %}<p class="error-text" role="alert">{{ service_error }}</p>{% endif %}
 </section>
 <section>
     <h2>Your Holdings</h2>
-    <!-- These controls will call the Search Filter and Randomizer services once we update app.py. -->
-    <form method="get" action="{{ url_for('manage_holdings', portfolio_id=portfolio['id']) }}" class="inline-controls">
-        <label for="ticker-filter">Filter by ticker</label>
-        <input type="text" name="ticker" id="ticker-filter" value="{{ request.args.get('ticker', '') }}" placeholder="AAPL" maxlength="12">
-        <button type="submit">Filter</button>
-        <a href="{{ url_for('manage_holdings', portfolio_id=portfolio['id']) }}">Clear</a>
-    </form>
-    <form method="get" action="{{ url_for('manage_holdings', portfolio_id=portfolio['id']) }}">
-        <input type="hidden" name="pick" value="1">
-        <button type="submit">Choose a holding for me</button>
-    </form>
-    {% if selected_random is defined and selected_random %}
-    <p><strong>Selected holding:</strong> {{ selected_random['ticker'] if selected_random is mapping else selected_random }}</p>
-    {% endif %}
-    {% if service_error is defined and service_error %}<p role="alert">{{ service_error }}</p>{% endif %}
-    <p><small>Filtering and random selection require the Python microservice routes we're integrating next.</small></p>
-    {% if holdings %}
-    <div class="table-scroll"><table>
-        <thead><tr><th>Ticker</th><th>Shares</th><th>Purchase price</th><th>Current price</th><th>Cost</th><th>Actions</th></tr></thead>
-        <tbody>
-        {% for h in holdings %}
-        <tr>
-            <td>{{ h['ticker'] }}</td><td>{{ h['shares'] }}</td>
-            <td>${{ '%.2f'|format(h['purchase_price']) }}</td><td>${{ '%.2f'|format(h['current_price']) }}</td>
-            <td>${{ '%.2f'|format(h['shares'] * h['purchase_price']) }}</td>
-            <td>
-                <a href="{{ url_for('edit_holding', holding_id=h['id']) }}">Edit</a>
-                <form class="inline-form delete-form" method="post" action="{{ url_for('remove_holding', holding_id=h['id']) }}" data-ticker="{{ h['ticker'] }}">
-                    <button class="danger" type="submit">Remove</button>
-                </form>
-            </td>
-        </tr>
-        {% endfor %}
-        </tbody>
-    </table></div>
-    {% else %}<p>No holdings have been added to this portfolio yet.</p>{% endif %}
-    <p><small>Removing a holding permanently deletes its recorded information. You would need to enter it again.</small></p>
+    {% if holdings %}<div class="table-scroll"><table><thead><tr><th scope="col">Ticker</th><th scope="col">Shares</th><th scope="col">Purchase price</th><th scope="col">Current price</th><th scope="col">Recorded cost</th><th scope="col">Gain / loss</th><th scope="col">Actions</th></tr></thead><tbody>
+        {% for h in holdings %}<tr><td>{{ h['ticker'] }}</td><td>{{ h['shares'] }}</td><td>${{ '%.2f'|format(h['purchase_price']) }}</td><td>${{ '%.2f'|format(h['current_price']) }}</td><td>${{ '%.2f'|format(h['shares'] * h['purchase_price']) }}</td>{% set change = h['shares'] * (h['current_price'] - h['purchase_price']) %}<td class="{{ 'gain-positive' if change > 0 else 'gain-negative' if change < 0 else 'gain-neutral' }}">{{ '+' if change > 0 else '' }}${{ '%.2f'|format(change) }}</td><td class="actions-cell"><a href="{{ url_for('edit_holding', holding_id=h['id']) }}">Edit</a><form class="inline-form delete-form" method="post" action="{{ url_for('remove_holding', holding_id=h['id']) }}" data-ticker="{{ h['ticker'] }}"><button type="submit" class="danger">Remove</button></form></td></tr>{% endfor %}
+    </tbody></table></div>
+    {% elif request.args.get('ticker') %}<p>No holdings match this ticker.</p>
+    {% else %}<p>No holdings to display. <a href="{{ url_for('create_holding', portfolio_id=portfolio['id']) }}">Add a holding</a>.</p>{% endif %}
+    <p class="helper-text">Removing a holding permanently deletes its saved information. You would need to enter it again.</p>
 </section>
-<a href="{{ url_for('portfolio') }}">Back to Portfolios</a>
 {% endblock %}

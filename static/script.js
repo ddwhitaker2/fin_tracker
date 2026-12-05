@@ -1,4 +1,3 @@
-// Save the user's theme preference so it stays the same after refresh.
 document.addEventListener('DOMContentLoaded', function () {
     const themeButton = document.getElementById('theme-toggle');
     const guideButton = document.getElementById('guide-toggle');
@@ -16,7 +15,6 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    // The help guide can be hidden without affecting any portfolio data.
     if (guideButton && guide) {
         if (localStorage.getItem('portfolio-guide-hidden') === 'yes') {
             guide.hidden = true;
@@ -31,7 +29,6 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    // The user must confirm before removing any saved holding.
     document.querySelectorAll('.delete-form').forEach(function (form) {
         form.addEventListener('submit', function (event) {
             const ticker = form.dataset.ticker || 'this holding';

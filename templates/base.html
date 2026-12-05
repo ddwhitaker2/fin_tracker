@@ -10,7 +10,7 @@
 <body>
 <a class="skip-link" href="#main-content">Skip to content</a>
 
-{# Use the portfolio already passed to the page, if there is one. #}
+
 {% set current = namespace(id=none) %}
 {% if selected_portfolio is defined and selected_portfolio %}
     {% set current.id = selected_portfolio['id'] %}
@@ -23,7 +23,7 @@
 {% endif %}
 
 <div class="app-layout">
-    <!-- Navigation stays in the same place on every page. -->
+    
     <aside class="sidebar">
         <h2 class="app-name">Portfolio Tracker</h2>
         <nav aria-label="Main navigation">

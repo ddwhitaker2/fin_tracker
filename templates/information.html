@@ -6,8 +6,8 @@
     <div class="summary-grid">
         <div class="stat"><span>Invested</span><strong>${{ '%.2f'|format(summary['total_invested']) }}</strong></div>
         <div class="stat"><span>Current value</span><strong>${{ '%.2f'|format(summary['total_value']) }}</strong></div>
-        <div class="stat"><span>Gain / loss</span><strong>${{ '%.2f'|format(summary['total_gain_loss']) }}</strong></div>
-        <div class="stat"><span>Return</span><strong>{{ '%.2f'|format(summary['total_gain_loss_percent']) }}%</strong></div>
+        <div class="stat"><span>Gain / loss</span><strong class="{{ 'gain-positive' if summary['total_gain_loss'] > 0 else 'gain-negative' if summary['total_gain_loss'] < 0 else 'gain-neutral' }}">{{ '+' if summary['total_gain_loss'] > 0 else '' }}${{ '%.2f'|format(summary['total_gain_loss']) }}</strong></div>
+        <div class="stat"><span>Return</span><strong class="{{ 'gain-positive' if summary['total_gain_loss_percent'] > 0 else 'gain-negative' if summary['total_gain_loss_percent'] < 0 else 'gain-neutral' }}">{{ '+' if summary['total_gain_loss_percent'] > 0 else '' }}{{ '%.2f'|format(summary['total_gain_loss_percent']) }}%</strong></div>
     </div>
 </section>
 <section>
@@ -18,7 +18,7 @@
         <tbody>{% for h in summary['holdings'] %}<tr>
             <td>{{ h['ticker'] }}</td><td>{{ h['shares'] }}</td>
             <td>${{ '%.2f'|format(h['cost_basis']) }}</td><td>${{ '%.2f'|format(h['market_value']) }}</td>
-            <td>${{ '%.2f'|format(h['gain_loss']) }}</td><td>{{ '%.2f'|format(h['gain_loss_percent']) }}%</td>
+            <td class="{{ 'gain-positive' if h['gain_loss'] > 0 else 'gain-negative' if h['gain_loss'] < 0 else 'gain-neutral' }}">{{ '+' if h['gain_loss'] > 0 else '' }}${{ '%.2f'|format(h['gain_loss']) }}</td><td class="{{ 'gain-positive' if h['gain_loss_percent'] > 0 else 'gain-negative' if h['gain_loss_percent'] < 0 else 'gain-neutral' }}">{{ '+' if h['gain_loss_percent'] > 0 else '' }}{{ '%.2f'|format(h['gain_loss_percent']) }}%</td>
             <td>{{ '%.1f'|format(h['allocation_percent']) }}%</td>
         </tr>{% endfor %}</tbody>
     </table></div>
